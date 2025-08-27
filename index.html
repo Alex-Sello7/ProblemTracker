@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="icon" href="logo.png" type="image/png">
+    <link rel="stylesheet" href="styles.css">
+    
+    <title>CascadeProblemTracker</title>
+</head>
+<body>
+    
+     <div id="splash">
+        <img src="logo.png" alt="Cascade Creations Logo">
+        <h1 class="text-2xl font-bold mr-8"><span style="color: #28b0da;">Cascade </span><span style="color: #b33393;">Creations</span></h1>
+        <p>Loading . . .</p>
+    </div>
+
+    <div class="container mx-auto px-4 py-6">
+        <!-- Navigation -->
+        <nav class="border-b border-gray-200 pb-3 mb-6">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold mr-8">Cascade <span style="color: #6366f1;">Creations</span></h1>
+                    <div class="flex space-x-6">
+                        <div class="tab active py-2 px-1" data-tab="dashboard">Dashboard</div>
+                        <div class="tab py-2 px-1" data-tab="issues">Issues</div>
+                        <div class="tab py-2 px-1" data-tab="settings">Settings</div>
+                    </div>
+                </div>
+                <div>
+                    <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard-tab" class="tab-content active">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-semibold">Dashboard</h2>
+                <div class="text-sm">Last updated: <span id="last-updated">Just now</span></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                <div class="card text-center">
+                    <div class="text-3xl font-bold text-blue-600" id="open-issues">0</div>
+                    <div class="text-gray-600 dark:text-gray-300">Open Issues</div>
+                </div>
+                <div class="card text-center">
+                    <div class="text-3xl font-bold text-green-600" id="in-progress">0</div>
+                    <div class="text-gray-600 dark:text-gray-300">In Progress</div>
+                </div>
+                <div class="card text-center">
+                    <div class="text-3xl font-bold text-purple-600" id="resolved">0</div>
+                    <div class="text-gray-600 dark:text-gray-300">Resolved</div>
+                </div>
+                <div class="card text-center">
+                    <div class="text-3xl font-bold text-gray-600" id="total-issues">0</div>
+                    <div class="text-gray-600 dark:text-gray-300">Total Issues</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Priority Chart -->
+                <div class="card">
+                    <h3 class="font-medium mb-4">Issues by Priority</h3>
+                    <div class="chart-container h-64">
+                        <canvas id="priority-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Status Chart -->
+                <div class="card">
+                    <h3 class="font-medium mb-4">Issues by Status</h3>
+                    <div class="chart-container h-64">
+                        <canvas id="status-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Issues Tab -->
+        <div id="issues-tab" class="tab-content">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-semibold">Issues</h2>
+                <div>
+                    <span class="text-sm mr-2">Total: <span id="issue-count">0</span></span>
+                </div>
+            </div>
+            
+            <div class="card mb-6">
+                <h3 class="font-medium mb-4">Add New</h3>
+                <form id="issue-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1" for="issue-title">Title</label>
+                        <input type="text" id="issue-title" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-transparent" placeholder="Enter issue title" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1" for="issue-assignee">Assignee</label>
+                        <input type="text" id="issue-assignee" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-transparent" placeholder="Assignee name">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1" for="issue-priority">Priority</label>
+                        <select id="issue-priority" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-transparent" required>
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1" for="issue-status">Status</label>
+                        <select id="issue-status" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-transparent" required>
+                            <option value="open">Open</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="resolved">Resolved</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium mb-1" for="issue-description">Description</label>
+                        <textarea id="issue-description" rows="3" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-transparent" placeholder="Describe..."></textarea>
+                    </div>
+                    <div class="md:col-span-2">
+                        <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Add New
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="mb-4 flex justify-between items-center">
+                <h3 class="font-medium">All</h3>
+                <div class="flex space-x-2">
+                    <select id="filter-priority" class="text-sm p-2 rounded border bg-transparent">
+                        <option value="all">All Priorities</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                    <select id="filter-status" class="text-sm p-2 rounded border bg-transparent">
+                        <option value="all">All Statuses</option>
+                        <option value="open">Open</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="resolved">Resolved</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="issue-list" class="space-y-3">
+                <!-- Issues will be populated here -->
+                <div class="text-center text-gray-500 py-8">Nothing to display. Add New above</div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings-tab" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-xl font-semibold mb-6">Settings</h2>
+                
+                <div class="card mb-6">
+                    <h3 class="font-medium mb-4">Notification Preferences</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <input type="checkbox" id="email-notifications" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                            <label for="email-notifications" class="ml-2 block">Email Alerts</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="checkbox" id="app-notifications" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" checked>
+                            <label for="app-notifications" class="ml-2 block">In-App Notifications</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="font-medium mb-4">Profile Information</h3>
+                    <form id="profile-form" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1" for="user-name">Name</label>
+                            <input type="text" id="user-name" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-transparent" value="Alex Sello">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1" for="user-email">Email</label>
+                            <input type="email" id="user-email" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-transparent" value="atsello4@gmail.com">
+                        </div>
+                        <div>
+                            <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded transition-colors">
+                                Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p style="text-align: center;">Alex Thabo Sello</p>
+    <a style="text-align: center;" href="mailto:atsello4@gmail.com"><p>atsello4@gmail.com</p></a>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="index.js"></script>
+</body>
+</html>
+
+<!--made by Alex-Sello7-->
